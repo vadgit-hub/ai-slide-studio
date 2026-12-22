@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Слайды и речь · Кабинет преподавателя</title>
+<link rel="stylesheet" href="/assets/base.css">
+<script src="/assets/identity.js" defer></script><script src="/assets/product.js" defer></script><script src="/assets/main.js" defer></script>
+<script src="/assets/settings.js" defer></script></head><body>
+<header><nav><strong class="brand"><i aria-hidden="true"></i>Слайды и речь</strong><span>Кабинет преподавателя</span><button hidden id="logout" class="quiet">Выйти</button></nav></header>
+<main>
+<form class="card narrow" id="login">
+<div class="tag">Доступ преподавателя</div><h1>Вход в кабинет</h1>
+<label>Пароль<input id="password" type="password" maxlength="180" required autocomplete="current-password"></label>
+<button class="primary">Войти</button><p class="muted">При первом запуске пароль сохраняется в файле .env на компьютере преподавателя.</p></form>
+<div id="space" hidden>
+<div class="bar tabs"><button id="new" class="tab current">Подготовка</button><button id="history" class="tab">Мои работы</button><button id="sessions" class="tab" hidden>Тесты группы</button><button id="settings" class="tab">Настройки ИИ</button></div>
+<section id="aiPanel" hidden>
+<div class="hero"><h1>Настройки ИИ</h1><p>Проверка отправляет короткую служебную фразу. Архив и работы остаются в кабинете.</p></div>
+<div class="grid">
+<form class="card stack" id="aiForm" autocomplete="off">
+<div class="bar"><h2>Подключение модели</h2><span class="pill" id="aiState"></span></div>
+<label>Режим по умолчанию
+<select id="aiEngine">
+<option value="orca">DeepSeek 1214 · OrcaRouter</option>
+<option value="campus">Локальная модель · Ollama или LM Studio</option>
+<option value="campus">Локальная модель</option><option value="vultr">DeepSeek 1214 · Vultr</option>
+<option value="local">Без модели · правила обработки текста</option>
+</select></label>
+<div id="campusHost" class="stack" hidden>
+<label>Сервер<select id="edition">
+<option value="ollama">Ollama на этом компьютере</option>
+<option value="studio">LM Studio на этом компьютере</option>
+<option value="other">Другой адрес в локальной сети</option>
+</select></label>
+<label>Адрес API<input id="base" type="url" placeholder="http://127.0.0.1:11434/v1" maxlength="220" autocomplete="off"></label>
+<small>Адрес отсчитывается от сервера приложения. Для Docker выберите адрес хоста или сервера моделей.</small>
+</div>
+<label id="keyBox"><span id="keyLabel">Ключ API</span>
+<input type="password" id="apiKey" maxlength="400" autocomplete="new-password" spellcheck="false">
+<small id="keyHelp"></small></label>
+<div id="pickModel" class="stack" hidden>
+<button type="button" class="soft" id="detect">Загрузить список моделей</button>
+<label>Модель<input id="model" placeholder="Например, qwen3:8b" list="installed" maxlength="140"></label>
+<datalist id="installed"></datalist>
+<label class="check" id="resetLocal" hidden><input type="checkbox" id="noKey">Подключиться без сохранённого ключа</label>
+</div>
+<div id="connectionInfo" class="muted small"></div>
+<div class="bar"><button class="primary" id="applyAI">Проверить и сохранить</button><button id="forgetAI" type="button" class="quiet danger">Отключить</button></div>
+<p role="status" class="small" id="aiMessage"></p>
+</form>
+<aside class="stack">
+<div id="orcaHelp" class="card stack guide">
+<h2>Как получить бесплатный доступ</h2>
+<ol>
+<li>Откройте <a href="https://www.orcarouter.ai/login" target="_blank" rel="noopener noreferrer">OrcaRouter</a> и войдите через GitHub с историей. При необходимости привяжите его в профиле владельца.</li>
+<li>В меню <b>API Keys</b> создайте отдельный ключ. Ограничьте его моделью <b>deepseek/deepseek-v4.1-flash-1214-free</b>.</li>
+<li>Скопируйте ключ в поле этого кабинета и нажмите «Проверить и сохранить».</li>
+</ol>
+<small>Условия и лимиты определяет <a href="https://www.orcarouter.ai/offers" target="_blank" rel="noopener noreferrer">OrcaRouter</a>. При недоступности бесплатного доступа можно выбрать локальную модель.</small>
+</div>
+<div class="card stack guide" id="campusHelp" hidden>
+<h2>Как запустить модель локально</h2>
+<p><b>Ollama.</b> Установите <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama</a> на сервер приложения и загрузите подходящую модель. Например, выполните в терминале <code>ollama pull qwen3:8b</code>.</p>
+<p><b>LM Studio.</b> Скачайте и загрузите чат-модель. Во вкладке Developer запустите локальный сервер.</p>
+<p>Выберите сервер слева и нажмите «Загрузить список моделей». Укажите скачанную модель, которая умеет возвращать JSON. Ключ обычно можно оставить пустым.</p>
+<small>Для автономной работы используйте модель с локальными весами и выключите поиск фотографий в интернете, если он доступен.</small>
+</div>
+<div class="card stack guide" id="vultrHelp" hidden><h2>Отдельный аккаунт Vultr</h2><p>Вставьте ключ Serverless Inference для модели deepseek-v4.1-flash-1214:free. Условия регистрации и доступность зависят от провайдера.</p></div>
+<div class="card stack"><h2>Как работают агенты</h2><p>Аналитик выбирает фрагменты. Автор готовит материал. Рецензент может запросить исправление. Роли вызывают выбранную модель по очереди.</p><small>Без модели работает только обработка текста по правилам.</small></div>
+</aside>
+</div>
+</section>
+<section id="create">
+<div class="hero bar"><div><h1 id="intro"></h1><p id="sub"></p></div><button id="example" class="soft">Попробовать на примере</button></div>
+<form id="brief" class="grid">
+<div class="card stack">
+<div class="bar"><h2>Параметры занятия</h2><span class="pill" id="badge">На этом компьютере</span></div>
+<label>Тема<input id="title" placeholder="Например, как проверить выводы ИИ" required minlength="3" maxlength="95"></label>
+<div class="row"><label>Аудитория<input id="group" value="Студенты первого курса" required maxlength="100" minlength="2"></label>
+<label><span id="unit"></span><input id="count" type="number" required></label>
+<label>Минут<input type="number" id="minutes" min="5" max="240" required></label></div>
+<label>Конспект или заметки<textarea id="notes" rows="6" maxlength="18000" placeholder="Вставьте текст или выберите файлы из архива"></textarea></label>
+<div class="muted small" id="hint"></div>
+<div class="bar actions"><label>Обработка<select id="engine"><option value="local">Локально · по правилам</option><option value="orca">DeepSeek 1214 · OrcaRouter</option><option value="campus">Локальная модель</option><option value="vultr">DeepSeek V4.1 Flash 1214 · Vultr</option></select></label>
+<button class="primary" id="generate">Подготовить</button></div>
+<label class="check" id="warning" hidden><input type="checkbox" id="consent"><span>Разрешаю отправить в <strong id="provider"></strong> тему, аудиторию, параметры и фрагменты выбранных материалов или заметок. Я удалил личные и служебные данные.</span></label>
+<div class="muted small" id="need" hidden>Подключение не настроено. <button type="button" class="quiet" id="configureAI">Открыть настройки ИИ</button></div>
+</div>
+<aside class="stack">
+<div class="card stack"><div class="bar"><h2>Архив материалов</h2><span class="pill" id="selected"></span></div>
+<div class="muted small">Отметьте до шести файлов прошлых лет. В архиве сохранится извлечённый текст.</div>
+<div id="library"></div>
+<label class="upload"><span>+ Загрузить файлы</span><small>DOCX, PPTX, PDF, TXT, MD · до 5 МБ</small><input type="file" id="upload" multiple accept=".txt,.md,.docx,.pptx,.pdf"></label></div>
+<div class="card stack guide"><h2>Что вы получите</h2><div id="benefits" class="stack"></div></div>
+</aside>
+</form>
+</section>
+<section id="list" hidden></section>
+<section id="result" hidden></section>
+<section id="rooms" hidden></section>
+</div>
+</main><div id="notice" role="status" hidden></div></body></html>

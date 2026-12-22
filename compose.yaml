@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      BIND: "0.0.0.0"
+      PORT: "8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${BIND:-127.0.0.1}:${PORT:-8111}:8000"
+    volumes:
+      - workspace:/app/data
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  workspace:
